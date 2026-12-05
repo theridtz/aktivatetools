@@ -81,6 +81,7 @@ a{color:inherit}
 .cover svg{display:block;width:100%;height:100%}
 .cover,.dhero .art{border:3px solid #121212;box-shadow:5px 5px 0 #121212}
 .dhero .art{position:relative}
+.cover .ph,.dhero .art .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .cover::after,.dhero .art::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.2) 1px,transparent 1.5px);background-size:6px 6px;mix-blend-mode:multiply;pointer-events:none;z-index:1}
 .view,.draft{z-index:2}
 .card:hover .cover,.card:focus-within .cover{transform:translate(-3px,-5px);box-shadow:9px 10px 0 #121212}
@@ -1067,8 +1068,10 @@ function results(){
   return{list:L.filter(t=>hits(t,words)>0).sort((a,b)=>hits(b,words)-hits(a,words)),fb:true};
 }
 
+const COVERS=new Set(["1-2-4-all", "action-flow", "annomia", "chair-stack-challenge", "common-threads", "connectiles", "happy-salmon", "identity-theft", "lego-jigsaw", "namecard-stock-exchange", "pass-the-doodle", "race-to-7", "rose-bud-thorn", "scope-creep-jenga", "the-payoff", "ultimate-tic-tac-toe"]);
+function coverImg(t,lazy){return COVERS.has(t.slug)?`<img class="ph" src="covers/${t.slug}.webp" alt="" width="800" height="600" decoding="async"${lazy?' loading="lazy"':''} onerror="this.remove()">`:''}
 function cardHTML(t){const on=saved.has(t.slug);return `<article class="card" data-slug="${t.slug}">
-<div class="cover">${ART[t.art](t.tc)}${t.draft?'<span class="draft">Draft</span>':''}<span class="view">View tool →</span></div>
+<div class="cover">${ART[t.art](t.tc)}${coverImg(t,1)}${t.draft?'<span class="draft">Draft</span>':''}<span class="view">View tool →</span></div>
 <button type="button" class="bm" data-bm="${t.slug}" aria-pressed="${on}" aria-label="${on?'Remove':'Save'} ${t.name}">${BM}</button>
 <div class="meta"><p class="cat">${catName(t.cat)}</p><h3><a class="open" href="#${t.slug}">${t.name}</a></h3><p class="best">${t.best}</p><p class="fit">${fit(t)}</p></div></article>`}
 
@@ -1120,7 +1123,7 @@ function detailHTML(t){
 <div class="band" style="--tc:${t.tc}"><div class="dhero"><div class="dtext">${t.cats.map(c=>`<span class="kick">${catName(c)}</span>`).join(' ')}<h1 id="dTitle">${t.name}</h1><p class="tag1">${t.tagline}</p><p class="bu"><b>Best used when</b> ${t.when.charAt(0).toLowerCase()+t.when.slice(1)}</p>
 <dl class="facts"><div><dt>Duration</dt><dd>${t.dur[0]}–${t.dur[1]} min</dd></div><div><dt>Group size</dt><dd>${t.size[0]}–${t.size[1]}</dd></div><div><dt>Delivery</dt><dd>${t.mode.join(', ')}</dd></div></dl>
 ${t.draft?'<p class="dnote"><b>Draft card.</b> Placeholder content showing the structure; swap in your full write-up.</p>':''}</div>
-<div class="art">${ART[t.art](t.tc)}</div></div></div>
+<div class="art">${ART[t.art](t.tc)}${coverImg(t,0)}</div></div></div>
 <nav class="dnav" aria-label="Sections">${secs.map(([id,l])=>`<button type="button" data-jump="${id}">${l}</button>`).join('')}</nav>
 <div class="dbody">
 <section id="s-act"><h2>Activity</h2>${t.activity.map(p=>`<p class="lead">${p}</p>`).join('')}</section>
